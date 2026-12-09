@@ -1,4 +1,4 @@
-export interface Product { id:string; name:string; category:string; unit:string; size:string; barcode:string; cost:number; price:number; stock:number; pack:number; expiry:string }
+export interface Product { id:string; name:string; category:string; unit:string; size:string; barcode:string; cost:number; price:number; stock:number; pack:number; expiry:string; archived?:boolean }
 export interface CartLine extends Product { qty:number; rate:number; factor:number; returned?:number }
 export interface Payment { date:string; amount:number }
 export interface Bill { id:string; number:string; date:string; customer:string; method:string; paid:number; subtotal:number; discount:number; total:number; items:CartLine[]; payments:Payment[]; refunded?:number; returnCost?:number }

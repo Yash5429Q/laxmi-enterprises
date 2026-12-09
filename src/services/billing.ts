@@ -16,6 +16,7 @@ export function validateCheckout(lines:CartLine[],draft:Draft,products:Product[]
  for(const i of lines){
   const p=products.find(p=>p.id===i.id);
   if(!p)throw Error('Product no longer exists.');
+  if(p.archived)throw Error('Product is discontinued. Remove it from the bill.');
   if(!Number.isFinite(i.qty)||i.qty<=0||!Number.isFinite(i.rate)||i.rate<0||!Number.isFinite(i.factor)||i.factor<=0||!(i.factor===1||i.factor===p.pack))throw Error('Invalid quantity or price.');
   demand.set(i.id,(demand.get(i.id)||0)+i.qty*i.factor);
  }
