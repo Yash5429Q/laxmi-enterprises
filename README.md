@@ -1,24 +1,34 @@
-# LAXMI ENTERPRISES — UI prototype v0.1
+# LAXMI ENTERPRISES — v0.2.0 migration preview
 
-## Run on Windows
-1. Extract the ZIP.
-2. Open PowerShell in the LaxmiEnterprises folder (the folder containing package.json).
-3. Install Node.js 18+ if not already installed.
-4. Run `npm run dev` (no npm install needed).
-5. Open http://localhost:5173 in Chrome or Edge. Stop with Ctrl+C.
+Incremental React/TypeScript migration of the v0.1.0 prototype. React owns the application shell; the existing JavaScript business engine owns its navigation/content/modal DOM. Existing local storage key `laxmi-v1` is unchanged. This is not a complete React rewrite or a production application.
 
-Alternative: `python -m http.server 5173`.
+## Run (Node.js 22 or 24)
 
-For mobile layout use browser developer tools. On a phone on the same Wi-Fi, open the PC's LAN IP on port 5173, if firewall allows. Full PWA installation/offline service worker on phones requires HTTPS; localhost is allowed for development. No real data is shared between devices.
+```cmd
+npm install
+npm run dev
+```
 
-## Review
-- Traditional cream/maroon/gold UI, symbolic lotus logo, light/dark mode.
-- 13 navigation destinations, realistic sample products and expense.
-- POS and editable table billing, product search, keyboard scanner barcode input (sample barcodes 89010001–89010006), pack conversion, bill preview/save, local stock updates.
-- Three invoice templates, A4/58/80 mm browser print and Save as PDF. Thermal printer settings and actual paper feed require hardware testing.
-- Product editing, stock adjustments, customers, suppliers, purchases, expenses, partial payments, local reports, CSV, JSON backup and restore.
-- Local browser storage only; clearing site data removes records. Use sample data only. JSON backups are not encrypted.
-- Returns limited to unpaid balance adjustments, no cash refunds. Expiry is a single date per product, not batch-level. Profit is an illustrative moving-average cost estimate. WhatsApp shares bill text, not PDF attachment. Hindi is partial navigation translation. No secure login, camera scanning, XLSX export, cloud sync, Google Drive OAuth, or production-grade ledger yet.
-- No GST fields or calculations.
+Open http://localhost:5173. Stop any old server on port 5173 first. If the old prototype still appears, open Chrome DevTools > Application > Service Workers > Unregister, then reload. Do not clear site data if retaining existing demo records.
 
-This dependency-free HTML/CSS/JavaScript prototype intentionally uses no React build step. Production React/TypeScript, Supabase and Google Drive are planned after visual review. The reference SimpleBill.jsx was inspected for the editable row, suggestion and browser print concepts; no original project files were altered.
+## Tests
+
+```cmd
+npx playwright install chromium
+npm test
+npm run build
+```
+
+Keep the dev server running in another terminal during `npm test`. The copied corrected 22-test suite uses isolated browser contexts. New UI features are not fully covered. Production offline behavior can be checked after `npm run build`, stopping the dev server, and running `npm run preview`. Service worker is registered only in production; actual offline and printer testing remain pending.
+
+## Changes
+
+- React shell and Vite project; typed dashboard calculations.
+- Today's and current-month revenue, estimated current-month profit, inventory valuation, expenses, outstanding balances; 7-day chart based on stored records, not invented figures.
+- Dashboard quick actions, category filter in both billing layouts, F2/F4/F6 focus shortcuts, Escape to close dialogs, contrast and responsive layout adjustments.
+- Preserved existing local data model, non-GST billing, invoice templates, print CSS, demo stock and payments, and corrected regression script.
+- Build-time service worker generation for bundled production assets. No cloud sync/authentication yet.
+
+## Limitations
+
+Full component migration, complete Hindi localization, camera barcode scanner, batch expiry, refunds, native Excel, secure login, Supabase and Google Drive are pending. Monthly return values are attributed to the original sale month (existing data lacks return timestamps). Data is demo-only. Source syntax, TypeScript analytics and six calculation assertions were checked; dependency installation, full build and Playwright execution were blocked by unavailable npm registry in the authoring environment.

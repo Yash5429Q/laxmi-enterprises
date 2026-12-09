@@ -1,23 +1,11 @@
-# Dependencies
 node_modules/
-
-# Testing files and results
+dist/
 test-results/
 playwright-report/
-
-# Environment variables and secrets
 .env
 .env.*
 !.env.example
-
-# Build files
-dist/
-build/
-
-# Logs
 *.log
-
-# Editor and OS files
-.vscode/
-.DS_Store
-Thumbs.db
+test-results.ziptest-results.zip
+test-app.mjs
+test-app-fixed.mjs
