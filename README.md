@@ -45,3 +45,8 @@ Cloud mode is opt-in. Existing local demo mode is retained for the local 31-test
 4. Online writes use an atomic revision-checked snapshot RPC. A stale transaction is rejected, not merged or silently overwritten. On an unconfirmed save, refresh and check history before retrying. Other devices receive updates via Realtime and five-second polling while idle; drafts/dialogs/settings pause background refresh. Use Refresh cloud to discard stale drafts and load the latest state. Cloud mode does not store the business snapshot in LocalStorage or accept offline writes.
 5. This is a single-admin preview using one JSONB snapshot per owner, not a normalized accounting database. Domain validation is primarily client-side; authenticated owners are trusted. Row-level authorization and revision checks are server-side. No offline sync, server-side line-item accounting validation, automated cloud recovery, Google Drive integration or production security certification yet. Snapshot size is capped at about 5 MB of stored JSONB; move to normalized transaction tables before large-scale use.
 6. Test local demo mode with `VITE_DATA_MODE=demo` in `.env.local`, build, preview, then `npm test` (local script not tracked). For cloud testing, switch to cloud, rebuild and use two browser profiles. Check login/logout, unauthenticated access, cross-device stock updates, simultaneous saves (one must fail), archived products, credit payments, and disconnect/reconnect. Do not use real business data until these checks pass.
+
+
+## v0.4.0 — Documents, Drive and pending offline checkout
+
+See `V040_SETUP.md` for setup, safeguards and test instructions. Run `npm install` to regenerate the lockfile for the new PDF and Excel dependencies. No new Supabase SQL is required for this preview.

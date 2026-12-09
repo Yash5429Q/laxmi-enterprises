@@ -13,3 +13,4 @@ test-app-fixed.mjs
 *.zip
 coverage/
 .env.local
+test-v040.mjs
