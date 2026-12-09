@@ -1,34 +1,40 @@
-# LAXMI ENTERPRISES — v0.2.0 migration preview
+# LAXMI ENTERPRISES — v0.2.1 migration preview
 
-Incremental React/TypeScript migration of the v0.1.0 prototype. React owns the application shell; the existing JavaScript business engine owns its navigation/content/modal DOM. Existing local storage key `laxmi-v1` is unchanged. This is not a complete React rewrite or a production application.
+Traditional maroon, cream and gold non-GST billing and inventory PWA. Based on the uploaded source archive at commit `0391753`. This increment migrates the dashboard to React and extracts typed storage and checkout services. Other screens still use the legacy controller. The local browser storage key `laxmi-v1` is unchanged.
 
 ## Run (Node.js 22 or 24)
 
 ```cmd
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Stop any old server on port 5173 first. If the old prototype still appears, open Chrome DevTools > Application > Service Workers > Unregister, then reload. Do not clear site data if retaining existing demo records.
+Open http://localhost:5173. Stop any old server on port 5173 first. If an older interface appears, unregister the older service worker and reload without clearing business records. Back up demo records before updating.
 
-## Tests
+## Local tests and build
+
+The locally maintained `test-app.mjs` is intentionally excluded from Git and this source package. Keep your existing copy. With the dev server running in another terminal:
 
 ```cmd
-npx playwright install chromium
 npm test
 npm run build
 ```
 
-Keep the dev server running in another terminal during `npm test`. The copied corrected 22-test suite uses isolated browser contexts. New UI features are not fully covered. Production offline behavior can be checked after `npm run build`, stopping the dev server, and running `npm run preview`. Service worker is registered only in production; actual offline and printer testing remain pending.
+If necessary, install Chromium using `npx playwright install chromium`. Build output can be served with `npm run preview` after stopping the dev server. Offline and physical printer testing are still required.
 
 ## Changes
 
-- React shell and Vite project; typed dashboard calculations.
-- Today's and current-month revenue, estimated current-month profit, inventory valuation, expenses, outstanding balances; 7-day chart based on stored records, not invented figures.
-- Dashboard quick actions, category filter in both billing layouts, F2/F4/F6 focus shortcuts, Escape to close dialogs, contrast and responsive layout adjustments.
-- Preserved existing local data model, non-GST billing, invoice templates, print CSS, demo stock and payments, and corrected regression script.
-- Build-time service worker generation for bundled production assets. No cloud sync/authentication yet.
+- `src/App.tsx`: separate React application shell.
+- `src/pages/Dashboard.tsx`: React dashboard with existing metrics, actions, charts and recent bills; mounts/unmounts independently of legacy screens.
+- `src/components/DashboardParts.tsx`: reusable metrics, buttons, panels and tables.
+- `src/types/index.ts`: shared data models for products, bills, customers, suppliers, inventory, expenses and settings.
+- `src/services/storage.ts`: centralized local storage access, preserving the existing schema and key.
+- `src/services/billing.ts`: typed totals, outstanding balance and checkout validation for stock, pack conversion and payment amounts.
+- Existing billing and inventory interfaces, invoice templates, and PWA assets retained.
+- Corrected accidental duplicate text in the ZIP ignore rule.
 
-## Limitations
+## Verification and limitations
 
-Full component migration, complete Hindi localization, camera barcode scanner, batch expiry, refunds, native Excel, secure login, Supabase and Google Drive are pending. Monthly return values are attributed to the original sale month (existing data lacks return timestamps). Data is demo-only. Source syntax, TypeScript analytics and six calculation assertions were checked; dependency installation, full build and Playwright execution were blocked by unavailable npm registry in the authoring environment.
+The legacy JavaScript syntax and dependency-free TypeScript domain modules were checked; 13 domain assertions passed in the authoring environment. The complete Vite build and Playwright browser suite have not been executed for this increment because required npm packages were unavailable locally. Run both before committing. The original 22 passing tests apply to v0.2.0, not this increment.
+
+This remains a demo. Secure login, Supabase, Google Drive, multi-device and offline transaction synchronization, full React migration, full Hindi translation, batch expiry, cash refunds, native Excel export and camera barcode scanning are not implemented. Monthly returns remain attributed to the original sale month. Browser storage is not a secure or durable business database. Do not enter actual business data yet.

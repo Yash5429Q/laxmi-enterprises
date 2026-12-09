@@ -6,6 +6,10 @@ playwright-report/
 .env.*
 !.env.example
 *.log
-test-results.ziptest-results.zip
+test-results.zip
 test-app.mjs
 test-app-fixed.mjs
+
+*.zip
+coverage/
+.env.local
