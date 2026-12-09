@@ -1,1 +1,2 @@
-export default function App(){return <><aside id="sidebar"><div className="brand"><img src="./icon.svg" alt="Lotus emblem"/><div>शुभ लाभ<br/><strong>LAXMI</strong><small>ENTERPRISES</small></div></div><nav id="nav"/><div className="sidefoot">v0.2.1 · Local demo</div></aside><main><header><button id="menu" aria-label="Menu">☰</button><span id="crumb"/><span className="spacer"/><span id="connection"/><button id="lang">हिन्दी</button><button id="theme" aria-label="Toggle theme">◐</button><span className="admin">Admin</span></header><section id="content"/></main><div id="modal" hidden/><div id="printarea"/></>}
+import Workspace from './Workspace.jsx';
+export default function App(){return <Workspace/>;}

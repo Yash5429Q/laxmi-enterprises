@@ -1,6 +1,6 @@
-# LAXMI ENTERPRISES — v0.2.2 inventory removal preview
+# LAXMI ENTERPRISES — v0.2.5 migration preview
 
-Traditional maroon, cream and gold non-GST billing and inventory PWA. Based on the uploaded source archive at commit `9948785`. This increment migrates the dashboard to React and extracts typed storage and checkout services. Other screens still use the legacy controller. The local browser storage key `laxmi-v1` is unchanged.
+Traditional maroon, cream and gold non-GST billing and inventory application. This combined migration replaces the legacy DOM controller with React pages, forms and navigation, retaining the TypeScript storage, billing, product and analytics services. The local storage key `laxmi-v1` is unchanged.
 
 ## Run (Node.js 22 or 24)
 
@@ -9,36 +9,28 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Stop any old server on port 5173 first. If an older interface appears, unregister the older service worker and reload without clearing business records. Back up demo records before updating.
+Open http://localhost:5173. Stop old servers first. Back up local demo records before updating. If an older interface appears, unregister the older service worker and reload without clearing local storage.
 
-## Local tests and build
+## Local regression testing
 
-The locally maintained `test-app.mjs` is intentionally excluded from Git and this source package. Keep your existing copy. With the dev server running in another terminal:
-
-```cmd
-npm test
-npm run build
-```
-
-If necessary, install Chromium using `npx playwright install chromium`. Build output can be served with `npm run preview` after stopping the dev server. Offline and physical printer testing are still required.
+The local `test-app.mjs` is intentionally excluded from Git. Retain your copy. Run `npm run build`, stop the dev server, and run `npm run preview`. In a second terminal run `npm test`. If needed, install Chromium using `npx playwright install chromium`.
 
 ## Inventory removal
 
-Delete in Products or Inventory archives a product after confirmation. Archived items are excluded from both billing layouts, barcode lookup, active inventory, new purchases and low-stock alerts. Restore from Discontinued products. Remaining stock stays recorded and included in inventory valuation; prior invoices, returns and purchase records are preserved. The same barcode remains reserved until restoration.
+Delete in Products or Inventory archives a product after confirmation. Archived items are excluded from both billing layouts, barcode lookup, active inventory, new purchases and low-stock alerts. Restore from Discontinued products. Remaining stock remains included in inventory valuation; prior invoices, returns and purchases are preserved. Barcodes remain reserved.
 
-## Changes
+## Architecture
 
-- `src/App.tsx`: separate React application shell.
-- `src/pages/Dashboard.tsx`: React dashboard with existing metrics, actions, charts and recent bills; mounts/unmounts independently of legacy screens.
-- `src/components/DashboardParts.tsx`: reusable metrics, buttons, panels and tables.
-- `src/types/index.ts`: shared data models for products, bills, customers, suppliers, inventory, expenses and settings.
-- `src/services/storage.ts`: centralized local storage access, preserving the existing schema and key.
-- `src/services/billing.ts`: typed totals, outstanding balance and checkout validation for stock, pack conversion and payment amounts.
-- Existing billing and inventory interfaces, invoice templates, and PWA assets retained.
-- Corrected accidental duplicate text in the ZIP ignore rule.
+- `src/Workspace.jsx`: React application state, navigation, transaction actions and dialog orchestration.
+- `src/pages/Billing.jsx`: controlled cart, POS and table layouts, product filtering and checkout.
+- `src/pages/BusinessPages.jsx`: products, inventory, sales, purchases, customers, suppliers, expenses, reports, backup and settings.
+- `src/components/BusinessDialog.jsx`: React forms for business operations.
+- `src/components/Invoice.jsx`: invoice preview, print layout and template selection.
+- `src/pages/Dashboard.tsx`: React dashboard.
+- `src/services/`: typed storage, billing and archive operations.
+
+The React UI migration uses JSX with existing TypeScript domain services. Full TypeScript conversion of UI components is not part of this increment. The old `src/legacy.js` is no longer imported and should be removed after regression testing. No new dependencies are introduced.
 
 ## Verification and limitations
 
-The legacy JavaScript syntax and dependency-free TypeScript domain modules were checked for this increment. The complete Vite build and Playwright browser suite have not been executed for this increment because required npm packages were unavailable locally. Run both before committing. The original 22 passing tests apply to v0.2.0, not this increment.
-
-This remains a demo. Secure login, Supabase, Google Drive, multi-device and offline transaction synchronization, full React migration, full Hindi translation, batch expiry, cash refunds, native Excel export and camera barcode scanning are not implemented. Monthly returns remain attributed to the original sale month. Browser storage is not a secure or durable business database. Do not enter actual business data yet.
+This is a migration preview, not a production release. Full build and browser regression tests must be run locally. Secure login, Supabase, Google Drive, multi-device and offline transaction synchronization, full Hindi translation, batch expiry, cash refunds, native Excel export and camera barcode scanning remain pending. Monthly returns remain attributed to the original sale month. Browser storage is not a secure or durable business database. Do not enter actual business data yet. Offline caching and physical printing need separate tests.
