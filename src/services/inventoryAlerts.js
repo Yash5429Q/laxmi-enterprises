@@ -1,0 +1,2 @@
+// Compare calendar dates, not elapsed hours, to avoid timezone/DST boundary errors.
+export function expiryStatus(value,now=new Date()){if(!value)return 'Not set';if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return 'Invalid date';const t=Date.parse(value+'T00:00:00Z');if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==value)return 'Invalid date';const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());const days=(t-today)/86400000;return days<0?'Expired':days===0?'Expires today':days<=30?`Expires in ${days} days`:'Valid';}

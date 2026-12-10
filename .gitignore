@@ -14,3 +14,10 @@ test-app-fixed.mjs
 coverage/
 .env.local
 test-v040.mjs
+
+# Local Supabase CLI project metadata
+supabase/.temp/
+
+# Local company regression checks
+test-company.mjs
+update-local-company-test.mjs
