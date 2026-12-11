@@ -1,0 +1,11 @@
+# v0.6.0 dealership preview 1
+
+Based on bdf720d. Development preview only. Back up business records and export/resolve pending checkouts before replacing files. Do not reset the database or Drive. No migration or Edge Function deployment needed for this patch. Existing legacy stock is treated as a single batch on first use; use new demo products to test. Never mix old and new clients writing to the same workspace.
+
+1. Stop preview, extract changed files into the project root, keep .env.local and local tests. Run npm install, npm audit, npm audit --omit=dev, npm run build. Use demo mode first, then npm run preview.
+2. Create a product with 4 sets/carton, 6 pieces/set, real price 100, cost 75, 10% trade margin, 1 opening carton, expiry well in the future. Add another stock batch with a different expiry and cost. Inventory should show distinct batches and combined pieces.
+3. Add product to bill, select carton/set/piece using unit selector. To mix units, select carton/set on a line then add product again. Change scheme to 5% sequential (85.50/piece) or combined (85/piece); fixed amount 5/piece also gives 85. Verify quantity, totals, preview and saved stock. No manual rate or bill-wide discount in new billing UI.
+4. Test expired batch exclusion, nearest-expiry allocation, insufficient sellable stock, multiple batch costs, credit returns, PDF and Excel. Confirm unused zero-stock product can be permanently deleted; products with stock or transaction history must be archived instead.
+5. Existing 41 browser tests are NOT updated for changed field names, removal of invoice-wide discounts, and extra Excel worksheet. Do not treat old test failures as proof of success. Adapt tests to new behavior and run them before committing. Test cloud conflict recovery and Drive upload using sample records only.
+
+Limitations: batch disposal, supplier returns, stock adjustment/write-off, price history, full stock movement ledger, minimum shelf-life configuration, cash refunds, exact invoice preview/PDF matching, and reset tools are not implemented. No automatic deletion. Server-side financial validation remains outstanding; client validation is not a production security boundary. Full build and live testing have not been performed here.

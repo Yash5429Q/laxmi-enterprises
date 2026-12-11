@@ -1,0 +1,13 @@
+# Dealership preview 2 (cumulative)
+Apply over committed v0.5.0 Company Edition or v0.6.0 preview 1. Back up first and export any pending bills. No database reset, migration or Google Drive changes. Stop Vite, extract into root, npm install, npm audit, npm audit --omit=dev. In .env.local set VITE_DATA_MODE=demo, npm run build, npm run preview. Use fresh demo browser profile for tests. Old automated browser tests require updating to the redesigned form; don't interpret failures as proof of a regression without inspecting them.
+
+## Manual checks
+- New product: 4 sets/carton, 6 pieces/set, real 100, cost 75, fixed 10% trade margin. Opening 2 cartons = 48 pieces. Add 1 carton with a different future expiry and cost 80. Physical stock 72. Use expiry dates relative to your test day.
+- Bill 1 carton, sequential 5% scheme: 24 × 85.50 = 2052. Combined: 24 × 85 = 2040. Confirm only one, verify FEFO allocations and remaining stock. Customer credit and return tests should use original invoice rate. Paid cash refunds remain unsupported.
+- Inventory > Manage batches: quarantine a positive-stock batch with reason (quantity/credit zero); check it is blocked from sale. Release unexpired stock. Set product minimum remaining shelf life to 7 days and verify batches expiring in 7 days or less are blocked. No-expiry batches stay eligible.
+- Damage removes specified pieces immediately; use quarantine first if goods are still physically present. Expiry disposal only for expiry today or earlier. Supplier return removes pieces and records credit recovery (up to original cost); this is not a supplier payable/payment ledger. Verify physical stock, movement history and net stock loss in Reports. Test over-quantity rejection. Stock operations are online-only in cloud mode.
+- Edit real price/margin, verify before/after history. Historical invoices retain their snapshots. Confirm unused zero-stock product deletion and rejection for products with stock or history.
+- Verify PDF, Excel, Drive uploads, company filters, two-browser sync and offline pending recovery. Restore cloud mode only after demo checks. Keep existing demo records until separately approved reset. New histories begin with this release, not reconstructed historical events.
+
+## Limitations
+Source transpilation and domain checks only; full dependency install/build/browser/live cloud tests not run here. No new SQL migration. JSONB workspace still uses revision checks, not server-side financial validation. No unattended Drive jobs, batch-specific supplier account ledger, cash refunds, full old-test migration, or reset implementation. Stock-loss valuation recognizes the entered supplier credit as recovery, not actual payment. Do not use real business data yet.

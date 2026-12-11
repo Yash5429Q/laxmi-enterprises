@@ -1,3 +1,4 @@
+import {consumeBill} from './dealer';
 import {calculateTotals,validateCheckout,round} from './billing';
 // Owner/project-scoped checkout queue. No access tokens or full database snapshots stored.
 const keyFor=owner=>`${import.meta.env.VITE_SUPABASE_URL}:${owner}`;
@@ -13,7 +14,7 @@ export async function removePending(owner){await run('readwrite',s=>s.delete(key
 export function watchPending(owner,fn){if(typeof BroadcastChannel==='undefined')return()=>{};const c=new BroadcastChannel('laxmi-checkout:'+keyFor(owner));c.onmessage=()=>fn();return()=>c.close()}
 export function pendingDecision(row,p){const ids=new Set(row.data?.bills?.map(b=>b.id)||[]);const found=p.bills.filter(b=>ids.has(b.id)).length;if(found===p.bills.length)return 'already-saved';if(found>0)return 'conflict';return row.revision===p.revision?'commit':'conflict'}
 // Apply the entire queue to a fresh matching revision, checking stock across all bills.
-export function applyPending(db,p){const d=structuredClone(db);for(const b of p.bills){if(d.bills.some(x=>x.id===b.id||x.number===b.number))throw Error('Duplicate pending bill. Review before retrying.');if(b.customer&&!d.customers.some(c=>c.id===b.customer))throw Error('Pending customer unavailable.');const t=calculateTotals(b.items,b.discount),paid=validateCheckout(b.items,{customer:b.customer,method:b.method,paid:b.paid,discount:b.discount},d.products,t.total);if(t.total!==b.total||t.discount!==b.discount||t.subtotal!==b.subtotal||paid!==b.paid)throw Error('Pending bill totals changed.');for(const i of b.items){const product=d.products.find(x=>x.id===i.id);if(i.cost!==product.cost)throw Error('Pending purchase cost changed.');product.stock=round(product.stock-i.qty*i.factor)}d.bills.push(structuredClone(b))}return d}
+export function applyPending(db,p){const d=structuredClone(db);for(const b of p.bills){if(d.bills.some(x=>x.id===b.id||x.number===b.number))throw Error('Duplicate pending bill. Review before retrying.');if(b.customer&&!d.customers.some(c=>c.id===b.customer))throw Error('Pending customer unavailable.');const t=calculateTotals(b.items,b.discount,b.pricingVersion===2),paid=validateCheckout(b.items,{customer:b.customer,method:b.method,paid:b.paid,discount:b.discount},d.products,t.total);if((b.pricingVersion===2&&t.roundOff!==b.roundOff)||t.total!==b.total||t.discount!==b.discount||t.subtotal!==b.subtotal||paid!==b.paid)throw Error('Pending bill totals changed.');const saved=structuredClone(b);consumeBill(d,saved,true);d.bills.push(saved)}return d}
 
 // Only invoked after an explicit user review. Existing IDs are never reissued.
 export function reviewPending(row,entry){
@@ -22,7 +23,7 @@ export function reviewPending(row,entry){
  const existing=new Set(row.data.bills.map(b=>b.id));
  if(entry.bills.some(b=>existing.has(b.id)))throw Error('Some pending bills already exist in cloud. Export and reconcile individually; no changes made.');
  const numbers=new Set(row.data.bills.map(b=>b.number));let n=row.data.bills.length+1;
- const bills=entry.bills.map(b=>{for(const i of b.items){const product=row.data.products.find(p=>p.id===i.id);if(!product||product.archived||product.price!==i.price||product.cost!==i.cost||product.unit!==i.unit||product.pack!==i.pack||(product.company||'')!==(i.company||''))throw Error('Product company, price, cost or unit changed: '+i.name+'. Review manually.');}let number;do{number=`LE-${new Date(b.date).getFullYear()}-${String(n++).padStart(4,'0')}`}while(numbers.has(number));numbers.add(number);return {...structuredClone(b),number}});
+ const bills=entry.bills.map(b=>{for(const i of b.items){const product=row.data.products.find(p=>p.id===i.id);if(!product||product.archived||(product.realPrice??product.price)!==(i.realPrice??i.price)||(!i.allocations&&product.cost!==i.cost)||product.unit!==i.unit||product.pack!==i.pack||(product.company||'')!==(i.company||''))throw Error('Product company, price, cost or unit changed: '+i.name+'. Review manually.');}let number;do{number=`LE-${new Date(b.date).getFullYear()}-${String(n++).padStart(4,'0')}`}while(numbers.has(number));numbers.add(number);return {...structuredClone(b),number}});
  const next={revision:row.revision,bills};const data=applyPending(row.data,next);
  const summary=bills.map((b,i)=>`${entry.bills[i].number} → ${b.number}: ₹${b.total.toFixed(2)} | ${b.items.map(x=>x.name+' × '+x.qty+(x.factor>1?' pack of '+x.factor:'')).join(', ')}`);
  return {entry:next,data,summary};

@@ -21,3 +21,10 @@ supabase/.temp/
 # Local company regression checks
 test-company.mjs
 update-local-company-test.mjs
+
+# Local phase 1 tests
+test-phase1.mjs
+
+# Local Phase 2 and 3 tests
+test-phase23.mjs
+test-invoice-layout.mjs
